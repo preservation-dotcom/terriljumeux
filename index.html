@@ -1,0 +1,1186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terril de Jumeaux — An Interactive Archive of Transformation</title>
+  <style>
+    :root{
+      --bg:#f4f1ea;
+      --paper:#fffdf8;
+      --ink:#1a1a1a;
+      --muted:#6c675f;
+      --accent:#7c4f2d;
+      --line:#d8d0c4;
+      --shadow:0 10px 30px rgba(0,0,0,.08);
+      --radius:18px;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.6;
+    }
+    img, video{max-width:100%; display:block}
+    a{color:inherit}
+    header.hero{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      background:
+        linear-gradient(0deg, rgba(0,0,0,.35), rgba(0,0,0,.25)),
+        url('Ruitz_-_Terrils_n°_2_et_3,_6_de_Bruay_Est_et_Ouest_(24).JPG') center/cover no-repeat;
+      color:white;
+    }
+    .hero-inner{
+      width:min(1100px, 92vw);
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:3rem;
+      align-items:end;
+      padding:4rem 0;
+    }
+    .hero h1{
+      font-family:var(--serif);
+      font-size:clamp(2.7rem, 6vw, 5.5rem);
+      line-height:0.95;
+      margin:0 0 .8rem;
+      letter-spacing:.02em;
+    }
+    .hero p{
+      max-width:46rem;
+      font-size:1.05rem;
+      color:rgba(255,255,255,.92);
+    }
+    .hero .card{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.22);
+      backdrop-filter: blur(7px);
+      border-radius:var(--radius);
+      padding:1rem 1.25rem;
+      box-shadow:var(--shadow);
+    }
+    nav.top{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(8px);
+      background:rgba(244,241,234,.85);
+      border-bottom:1px solid var(--line);
+    }
+    nav.top .inner{
+      width:min(1200px, 92vw);
+      margin:0 auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:.8rem 0;
+      gap:1rem;
+    }
+    nav.top ul{
+      list-style:none;
+      display:flex;
+      gap:1rem;
+      padding:0;
+      margin:0;
+      flex-wrap:wrap;
+    }
+    nav.top a{
+      text-decoration:none;
+      font-size:.95rem;
+      color:var(--muted);
+    }
+    nav.top a:hover{color:var(--ink)}
+    main{
+      width:min(1200px, 92vw);
+      margin:0 auto;
+      padding:2rem 0 5rem;
+    }
+    section{ margin:3rem 0 5rem; }
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:2rem;
+      flex-wrap:wrap;
+      margin-bottom:1.25rem;
+    }
+    .eyebrow{
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:.76rem;
+      color:var(--accent);
+    }
+    h2{
+      font-family:var(--serif);
+      font-size:clamp(1.8rem, 4vw, 3rem);
+      margin:.2rem 0 .3rem;
+      line-height:1.05;
+    }
+    .lede{ max-width:62ch; color:var(--muted) }
+    .grid{ display:grid; gap:1rem; }
+    .cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cards-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panel, .caption-card{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel .pad, .caption-card .pad{ padding:1rem 1rem 1.15rem; }
+    .panel h3{ margin:.2rem 0 .4rem; font-size:1.12rem; font-family:var(--serif); }
+    .meta{
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-size:.75rem;
+    }
+    .caption{ color:var(--muted); font-size:.95rem }
+
+    .intro-box{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:1rem;
+    }
+
+    /* Timeline */
+    .timeline{ position:relative; margin-top:2rem; padding:1rem 0 0; }
+    .timeline .line{
+      height:2px;
+      background:var(--line);
+      position:absolute;
+      left:0;
+      right:0;
+      top:2.3rem;
+    }
+    .timeline-items{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:1rem;
+      position:relative;
+    }
+    .timeline-item{
+      position:relative;
+      padding-top:1.5rem;
+      cursor:pointer;
+    }
+    .dot{
+      width:14px;
+      height:14px;
+      background:var(--paper);
+      border:3px solid var(--accent);
+      border-radius:50%;
+      position:absolute;
+      top:1.9rem;
+      left:0;
+      transform:translateY(-50%);
+      box-shadow:0 0 0 4px var(--bg);
+    }
+    .timeline-item.active .dot{background:var(--accent)}
+    .timeline-item button{
+      all:unset;
+      display:block;
+      cursor:pointer;
+    }
+    .timeline-item .year{color:var(--accent); font-weight:600}
+    .timeline-item .label{font-family:var(--serif); font-size:1.1rem}
+    .timeline-item p{color:var(--muted); font-size:.95rem; margin:.3rem 0 0}
+
+    .timeline-content{
+      margin-top:2rem;
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .phase{ display:none; grid-template-columns:1fr; }
+    .phase.active{display:grid}
+    .phase .txt{ padding:1.4rem 1.5rem 0; }
+    .phase .txt h3{
+      font-family:var(--serif);
+      font-size:1.8rem;
+      margin:.2rem 0 .8rem;
+    }
+    .phase .txt p{max-width:70ch}
+    .phase .gallery{
+      padding:1rem 1rem 1.3rem;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:1rem;
+    }
+    .mini-card{
+      background:#f6f2e9;
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    .mini-card img{
+      width:100%;
+      height:250px;
+      object-fit:cover;
+      object-position:center;
+    }
+    .mini-card .pad{
+      padding:.8rem .9rem 1rem;
+    }
+    .mini-card h4{
+      margin:.1rem 0 .35rem;
+      font-family:var(--serif);
+      font-size:1.05rem;
+    }
+
+    /* Compare */
+    .compare-wrap{
+      display:grid;
+      grid-template-columns:1.3fr .7fr;
+      gap:1rem;
+      align-items:start;
+    }
+    .compare{
+      position:relative;
+      aspect-ratio:16/9;
+      overflow:hidden;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:#ddd;
+      box-shadow:var(--shadow);
+    }
+    .compare .base,
+    .compare .overlay{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+    }
+    .compare img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center;
+      display:block;
+    }
+    .compare .overlay{
+      width:50%;
+      border-right:2px solid rgba(255,255,255,.85);
+    }
+    .compare .divider{
+      position:absolute;
+      top:0;
+      bottom:0;
+      left:50%;
+      width:2px;
+      background:white;
+      box-shadow:0 0 0 1px rgba(0,0,0,.15);
+      pointer-events:none;
+    }
+    .compare .handle{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      background:white;
+      border:1px solid rgba(0,0,0,.15);
+      display:grid;
+      place-items:center;
+      font-size:1rem;
+      box-shadow:var(--shadow);
+      pointer-events:none;
+    }
+    .compare .label-tag{
+      position:absolute;
+      top:10px;
+      padding:.35rem .6rem;
+      font-size:.85rem;
+      border-radius:999px;
+      background:rgba(255,255,255,.88);
+      box-shadow:var(--shadow);
+    }
+    .compare .then-tag{left:12px}
+    .compare .now-tag{right:12px}
+    .compare input{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      opacity:0;
+      cursor:ew-resize;
+    }
+
+    /* Archive categories */
+    .archive-section{
+      margin-top:2rem;
+      display:grid;
+      gap:2rem;
+    }
+    .category{
+      border-top:1px solid var(--line);
+      padding-top:1.5rem;
+    }
+    .category h3{
+      font-family:var(--serif);
+      font-size:1.6rem;
+      margin:.2rem 0 .35rem;
+    }
+    .category p{color:var(--muted); max-width:70ch}
+    .archive{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:1rem;
+      margin-top:1rem;
+    }
+    .archive .item{
+      grid-column:span 4;
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .archive .item.wide{grid-column:span 6}
+    .archive .item.full{grid-column:span 12}
+    .archive .pad{padding:1rem}
+    .archive h4{
+      margin:.15rem 0 .35rem;
+      font-family:var(--serif);
+      font-size:1.12rem;
+    }
+
+    .video-box{
+      display:grid;
+      grid-template-columns:1.25fr .75fr;
+      gap:1rem;
+      align-items:start;
+    }
+    .video-panel{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .video-panel video{
+      width:100%;
+      border-bottom:1px solid var(--line);
+      background:#000;
+    }
+    .video-panel .pad{padding:1rem}
+
+    .proposal-box{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1rem;
+    }
+    .proposal-placeholder{
+      padding:1.2rem 1.3rem;
+      border:1px dashed #c8b8a7;
+      background:#f8f4ed;
+      border-radius:var(--radius);
+      color:#6d655e;
+    }
+
+    footer{
+      border-top:1px solid var(--line);
+      padding:2rem 0 4rem;
+      color:var(--muted);
+      font-size:.95rem;
+    }
+    code.tag{
+      background:#efe8dc;
+      padding:.15rem .35rem;
+      border-radius:5px;
+      font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size:.85rem;
+    }
+
+    @media (max-width: 1000px){
+      .hero-inner, .intro-box, .compare-wrap, .cards-3, .cards-2, .video-box{ grid-template-columns:1fr; }
+      .timeline-items{ grid-template-columns:1fr 1fr; }
+      .phase .gallery{ grid-template-columns:1fr; }
+      .archive .item, .archive .item.wide, .archive .item.full{grid-column:span 12}
+      nav.top .inner{flex-direction:column; align-items:flex-start}
+      .mini-card img{height:auto}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">Interactive Archive / Nord–Pas-de-Calais</div>
+        <h1>Terril de Jumeaux</h1>
+        <p>
+          Terril de Jumeaux refers to the paired spoil heaps associated with the former Fosse 6–6 bis–6 ter
+          of the Compagnie des mines de Bruay at Haillicourt in the Pas-de-Calais coalfield. Built from
+          waste rock and schiste extracted from underground mining, the two conical heaps became a striking
+          industrial landform and remained visible long after the mine closed.
+        </p>
+        <p>
+          This prototype follows the site through its formation, industrial activity, decline, and contemporary
+          afterlife. Rather than treating the terril as a static object, it considers the site as a landscape
+          produced by extraction, labour, dumping, combustion, abandonment, ecological succession, and heritage.
+        </p>
+      </div>
+      <div class="card">
+        <strong>Research question</strong>
+        <p>
+          If the identity of a place lies in transformation and disappearance rather than permanence,
+          what does it mean to preserve it?
+        </p>
+        <p class="caption">
+          The project combines diagrams of spoil deposition, archival photographs, aerial views,
+          traces of the former shafts, and a visual comparison between past and present.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="top">
+    <div class="inner">
+      <div><strong>Terril de Jumeaux</strong></div>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+        <li><a href="#compare">Compare</a></li>
+        <li><a href="#archive">Archive</a></li>
+        <li><a href="#video">Video</a></li>
+        <li><a href="#proposal">Proposal</a></li>
+        <li><a href="#method">Method</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">0 / Overview</div>
+          <h2>From mine to twin terrils</h2>
+        </div>
+        <p class="lede">
+          The paired heaps are linked to Fosse 6–6 bis–6 ter of Bruay. They emerged from the long
+          accumulation of waste material from the shafts and now survive as altered landforms within a
+          former mining landscape that has otherwise largely disappeared.
+        </p>
+      </div>
+
+      <div class="intro-box">
+        <div class="caption-card">
+          <div class="pad">
+            <div class="meta">Site</div>
+            <h3 style="font-family:var(--serif); margin:.15rem 0 .55rem">Why “Terril de Jumeaux”?</h3>
+            <p>
+              The name refers to the <em>jumeaux</em>, or “twins,” because the two neighbouring spoil heaps form a pair.
+              They are associated with the former mine complex at Haillicourt and reveal how industrial production
+              reshaped the ground above the coal seams. Even after the closure of the pits and demolition of many
+              surface structures, the terrils remain as visible evidence of extraction.
+            </p>
+            <p class="caption">
+              This project focuses on these twin heaps and their surrounding mining landscape rather than the broader
+              Bruay basin in general.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <img src="image (40).png" alt="Aerial view of twin terrils">
+          <div class="pad">
+            <div class="meta">Aerial view</div>
+            <h3>Terril de Jumeaux today</h3>
+            <p class="caption">
+              The paired landforms remain clearly visible from above and define the site as a distinctive
+              industrial afterlife within the agricultural landscape.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">1 / Temporal Framework</div>
+          <h2>Read the site across phases of change</h2>
+        </div>
+        <p class="lede">
+          Click each date to view a different phase in the transformation of Terril de Jumeaux: earlier
+          underground extraction, methods of spoil deposition, industrial expansion and settlement,
+          mine and terrils in the twentieth century, and their present afterlife.
+        </p>
+      </div>
+
+      <div class="timeline" aria-label="Interactive timeline">
+        <div class="line"></div>
+        <div class="timeline-items">
+          <div class="timeline-item active" data-target="phase1">
+            <span class="dot"></span>
+            <button>
+              <div class="year">17th–18th c.</div>
+              <div class="label">Early extraction</div>
+              <p>Early underground mining and sections of coal seams.</p>
+            </button>
+          </div>
+          <div class="timeline-item" data-target="phase2">
+            <span class="dot"></span>
+            <button>
+              <div class="year">18th–19th c.</div>
+              <div class="label">Deposition models</div>
+              <p>How waste rock and schiste were tipped to form terrils.</p>
+            </button>
+          </div>
+          <div class="timeline-item" data-target="phase3">
+            <span class="dot"></span>
+            <button>
+              <div class="year">1909–1930s</div>
+              <div class="label">Industrial expansion</div>
+              <p>Fosse 6–6 bis–6 ter, buildings, shafts, and nearby mining settlement.</p>
+            </button>
+          </div>
+          <div class="timeline-item" data-target="phase4">
+            <span class="dot"></span>
+            <button>
+              <div class="year">20th c.</div>
+              <div class="label">Mine and terrils</div>
+              <p>Terrils, labour, and industrial activity at the site.</p>
+            </button>
+          </div>
+          <div class="timeline-item" data-target="phase5">
+            <span class="dot"></span>
+            <button>
+              <div class="year">Today</div>
+              <div class="label">Afterlives</div>
+              <p>Vegetation, traces, and contemporary views of the twin heaps.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="timeline-content">
+          <div class="phase active" id="phase1">
+            <div class="txt">
+              <div class="meta">17th–18th century</div>
+              <h3>Early extraction and underground structure</h3>
+              <p>
+                Before the large industrial complexes of the twentieth century, coal was already being sought
+                through shafts, galleries, and careful observation of underground seams. These earlier images
+                show historical ideas of mining, vertical sections, and the layered structure of the subsoil.
+              </p>
+            </div>
+            <div class="gallery">
+              <article class="mini-card">
+                <img src="A Mining Operation in the 17th Century [Engraving].png" alt="Historical engraving of a mining operation">
+                <div class="pad">
+                  <div class="meta">Historical engraving</div>
+                  <h4>Mining operation and vertical shaft</h4>
+                  <p class="caption">An early view of extraction showing a shaft cutting through geological layers.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="mining section 20th century.png" alt="Underground mining section">
+                <div class="pad">
+                  <div class="meta">Section drawing</div>
+                  <h4>Modernized cutaway of the mine</h4>
+                  <p class="caption">A diagram explaining shafts, galleries, and the relationship between the mine and the surface terril.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="image (28).png" alt="Historical section drawing of strata">
+                <div class="pad">
+                  <div class="meta">Stratigraphic plan</div>
+                  <h4>Plan ou Profil de la Fosse du Midi</h4>
+                  <p class="caption">A historical plan showing the oblique coal seams and the vertical shafts cutting through layers.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="phase" id="phase2">
+            <div class="txt">
+              <div class="meta">18th–19th century</div>
+              <h3>How the terrils were formed</h3>
+              <p>
+                These technical diagrams show different methods for tipping waste rock and schiste to create a
+                terril. They illustrate the material logic of the spoil heap: ramps on rails, berlines, cables,
+                tipping heads, and wagons. The sections explain why many terrils acquired steep conical profiles
+                or more tabular forms depending on the transport system and dumping technique.
+              </p>
+            </div>
+            <div class="gallery">
+              <article class="mini-card">
+                <img src="ge1.jpg" alt="Spoil heap formation diagram 1">
+                <div class="pad">
+                  <div class="meta">Diagram</div>
+                  <h4>Berline tractée</h4>
+                  <p class="caption">Horse-drawn wagons deposit spoil over a conical terril.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="ge3.jpg" alt="Spoil heap formation diagram 2">
+                <div class="pad">
+                  <div class="meta">Diagram</div>
+                  <h4>Câble and tête de versage</h4>
+                  <p class="caption">A cable and tipping head discharge spoil over the side of the terril.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="ge4.jpg" alt="Spoil heap formation diagram 3">
+                <div class="pad">
+                  <div class="meta">Diagram</div>
+                  <h4>Wagon basculant / wagon trémie</h4>
+                  <p class="caption">Another system of rail wagons creates a flatter heap with distributed dumping.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="phase" id="phase3">
+            <div class="txt">
+              <div class="meta">1909–1930s</div>
+              <h3>The industrial landscape of Fosse 6–6 bis–6 ter</h3>
+              <p>
+                The mine developed into a complex of shafts, headframes, engine houses, chimneys,
+                conveyors, and mining settlement. Postcards and photographs show the site as an industrial
+                landscape embedded within everyday life, with streets, housing, and pithead buildings forming
+                a coherent mining environment.
+              </p>
+            </div>
+            <div class="gallery">
+              <article class="mini-card">
+                <img src="La fosse n° 6 - 6 bis - 6 ter de la Compagnie des mines de Bruay était un charbonnage constitué de trois puits situé à Haillicourt, Pas-de-Calais, Nord-Pas-de-Calais, France..jpg" alt="Fosse 6 buildings">
+                <div class="pad">
+                  <div class="meta">Early twentieth century</div>
+                  <h4>Fosse n° 6 — industrial buildings</h4>
+                  <p class="caption">A postcard view of buildings, chimneys, and headframes at the mine.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="La Fosse n° 6 - 6 bis - 6 ter de la Compagnie des mines de Bruay était un charbonnage constitué de trois puits situé à Haillicourt, Pas-de-Calais, Nord-Pas-de-Calais, France2.jpg" alt="Fosse 6 complex">
+                <div class="pad">
+                  <div class="meta">Industrial expansion</div>
+                  <h4>Fosse 6–6 bis–6 ter</h4>
+                  <p class="caption">A broader view of the mining complex, shafts, conveyors, and chimneys.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="image (27).png" alt="Street and mine">
+                <div class="pad">
+                  <div class="meta">Mining settlement</div>
+                  <h4>Mines de BRUAY — Fosse n° 6</h4>
+                  <p class="caption">Street, workers’ housing, chimneys, and headframe indicate daily life around the pit.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="phase" id="phase4">
+            <div class="txt">
+              <div class="meta">Twentieth century</div>
+              <h3>Mine, labour, and the twin terrils</h3>
+              <p>
+                Mid- and late-twentieth-century images document the terrils as black industrial landforms,
+                the continued presence of mine structures, and the labour involved in extraction and maintenance.
+                The aerial photographs show the conical heaps in relation to buildings and rail tracks, while
+                other images record coal transport, workers, and the social life of mining settlements.
+              </p>
+            </div>
+            <div class="gallery">
+              <article class="mini-card">
+                <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0111-70.jpg" alt="Aerial view of mine and spoil heap">
+                <div class="pad">
+                  <div class="meta">Aerial photograph, 1958</div>
+                  <h4>Fosse 6 with the conical terril</h4>
+                  <p class="caption">The mine complex and railway tracks are seen with the spoil heap dominating the landscape.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0110-70.jpg" alt="Aerial view of terril and industrial site">
+                <div class="pad">
+                  <div class="meta">Aerial photograph, 1958</div>
+                  <h4>Industrial site and winding terrils</h4>
+                  <p class="caption">A broader aerial view linking buildings, rails, sidings, and the spoil heaps.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="image (33).png" alt="Coal transport with wagons and loaders">
+                <div class="pad">
+                  <div class="meta">Industrial process</div>
+                  <h4>Coal transport and loading</h4>
+                  <p class="caption">Wagons and heavy machinery show the industrial movement of coal and waste.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="phase" id="phase5">
+            <div class="txt">
+              <div class="meta">Today</div>
+              <h3>Afterlives and surviving traces</h3>
+              <p>
+                Following closure, most pithead structures disappeared, yet the twin terrils remain as altered
+                landforms that are partly vegetated and reinterpreted as ecological and heritage landscapes.
+                Marker plaques and contemporary views reveal the site as a pair and show how the once-black
+                industrial masses now participate in a new environmental and memorial context.
+              </p>
+            </div>
+            <div class="gallery">
+              <article class="mini-card">
+                <img src="Ruitz_-_Terrils_n°_2_et_3,_6_de_Bruay_Est_et_Ouest_(24).JPG" alt="Twin terrils today">
+                <div class="pad">
+                  <div class="meta">Present-day view</div>
+                  <h4>Vegetated slopes</h4>
+                  <p class="caption">The formerly black spoil heaps have been altered by vegetation and weathering.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="image (40).png" alt="Aerial view of twin terrils">
+                <div class="pad">
+                  <div class="meta">Aerial view</div>
+                  <h4>Twin landforms</h4>
+                  <p class="caption">From above, the paired terrils appear as circular and conical forms within the landscape.</p>
+                </div>
+              </article>
+              <article class="mini-card">
+                <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0110-70.jpg" alt="Puits 6 plaque">
+                <div class="pad">
+                  <div class="meta">Field trace</div>
+                  <h4>Puits 6 (1909–1982)</h4>
+                  <p class="caption">A shaft marker preserves the memory of the former pit after demolition.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">2 / Visual Comparison</div>
+          <h2>Then / Now</h2>
+        </div>
+        <p class="lede">
+          Drag the divider to compare an earlier black-and-white view of the terril with a present-day colour image.
+          The order is fixed as <strong>Then</strong> on the left and <strong>Now</strong> on the right.
+        </p>
+      </div>
+
+      <div class="compare-wrap">
+        <div class="compare" id="compareBox">
+          <div class="base">
+            <img src="Ruitz_-_Terrils_n°_2_et_3,_6_de_Bruay_Est_et_Ouest_(24).JPG" alt="Terrils today in colour">
+          </div>
+          <div class="overlay" id="afterLayer">
+            <img src="image (32).png" alt="Historical black-and-white terril image">
+          </div>
+          <div class="label-tag then-tag">Then</div>
+          <div class="label-tag now-tag">Now</div>
+          <div class="divider" id="divider"></div>
+          <div class="handle" id="handle">↔</div>
+          <input id="slider" type="range" min="0" max="100" value="50" aria-label="Drag to compare images">
+        </div>
+
+        <div class="caption-card">
+          <div class="pad">
+            <div class="meta">Image comparison</div>
+            <h3 style="margin:.15rem 0 .6rem; font-family:var(--serif)">From black terril to altered landscape</h3>
+            <p>
+              The <strong>Then</strong> image is a historical black-and-white view of the terril in the industrial
+              era. The <strong>Now</strong> image shows the contemporary twin terrils in colour, where vegetation and
+              changed topography mark the site’s afterlife.
+            </p>
+            <p class="caption">
+              This slider clarifies temporal difference: left = then, right = now.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="archive">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">3 / Archive</div>
+          <h2>Collect multiple media more systematically</h2>
+        </div>
+        <p class="lede">
+          The archive is grouped into categories so the site can be read not simply as a collection of images,
+          but as a structured visual argument about formation, industrial life, labour, afterlife, and memory.
+        </p>
+      </div>
+
+      <div class="archive-section">
+
+        <div class="category">
+          <div class="meta">Category A</div>
+          <h3>1. Early extraction and underground sections</h3>
+          <p>These images show the development of mining knowledge, vertical shafts, and coal seams before and during industrialization.</p>
+          <div class="archive">
+            <article class="item">
+              <img src="A Mining Operation in the 17th Century [Engraving].png" alt="Historical engraving">
+              <div class="pad">
+                <div class="meta">Historical engraving</div>
+                <h4>Mining operation and shaft</h4>
+                <p class="caption">An early representation of extraction through a vertical shaft cutting across geological layers.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="mining section 20th century.png" alt="Modern underground section">
+              <div class="pad">
+                <div class="meta">Cutaway diagram</div>
+                <h4>Twentieth-century mining section</h4>
+                <p class="caption">A diagram explaining shafts, galleries, and the relation between the subterranean system and the terril.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="image (28).png" alt="Stratigraphic plan">
+              <div class="pad">
+                <div class="meta">Historical plan</div>
+                <h4>Plan ou Profil de la Fosse du Midi</h4>
+                <p class="caption">A stratigraphic representation of oblique seams and shafts cutting through layered strata.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="meta">Category B</div>
+          <h3>2. Diagrams of terril formation</h3>
+          <p>Technical drawings explain how terrils were formed through the dumping of schistes using rail ramps, berlines, cables, and wagons.</p>
+          <div class="archive">
+            <article class="item">
+              <img src="ge1.jpg" alt="Spoil diagram 1">
+              <div class="pad">
+                <div class="meta">Diagram</div>
+                <h4>Berline tractée</h4>
+                <p class="caption">Horse-drawn wagons deposit spoil over a conical terril.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="ge3.jpg" alt="Spoil diagram 2">
+              <div class="pad">
+                <div class="meta">Diagram</div>
+                <h4>Câble and tête de versage</h4>
+                <p class="caption">Cable-driven tipping system used to discharge schistes.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="ge4.jpg" alt="Spoil diagram 3">
+              <div class="pad">
+                <div class="meta">Diagram</div>
+                <h4>Wagon basculant / wagon trémie</h4>
+                <p class="caption">A flatter terril formed by rail wagons and distributed dumping.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="meta">Category C</div>
+          <h3>3. The mine and the settlement</h3>
+          <p>Archival photographs and postcards show the industrial complex, nearby streets, and everyday life around Fosse 6–6 bis–6 ter.</p>
+          <div class="archive">
+            <article class="item">
+              <img src="La fosse n° 6 - 6 bis - 6 ter de la Compagnie des mines de Bruay était un charbonnage constitué de trois puits situé à Haillicourt, Pas-de-Calais, Nord-Pas-de-Calais, France..jpg" alt="Fosse 6 postcard">
+              <div class="pad">
+                <div class="meta">Postcard</div>
+                <h4>Fosse n° 6 — pithead buildings</h4>
+                <p class="caption">Buildings, chimneys, and headframes at the mine.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="La Fosse n° 6 - 6 bis - 6 ter de la Compagnie des mines de Bruay était un charbonnage constitué de trois puits situé à Haillicourt, Pas-de-Calais, Nord-Pas-de-Calais, France2.jpg" alt="Fosse 6 complex">
+              <div class="pad">
+                <div class="meta">Industrial view</div>
+                <h4>Fosse 6–6 bis–6 ter</h4>
+                <p class="caption">Conveyors, chimneys, and headframes reveal the full mining complex.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="image (27).png" alt="Street view around mine">
+              <div class="pad">
+                <div class="meta">Street and settlement</div>
+                <h4>Mines de BRUAY — Fosse n° 6</h4>
+                <p class="caption">Street scene showing housing and pithead in the distance.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="meta">Category D</div>
+          <h3>4. Labour, machinery, and terrils</h3>
+          <p>These images emphasize industrial activity, the black spoil heaps, and the workers and systems required to maintain and exploit the mining site.</p>
+          <div class="archive">
+            <article class="item">
+              <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0111-70.jpg" alt="Aerial view of mine and terril">
+              <div class="pad">
+                <div class="meta">Aerial photograph, 1958</div>
+                <h4>Mine complex and conical terril</h4>
+                <p class="caption">An aerial view showing the relationship between buildings, tracks, and the spoil heap.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0110-70.jpg" alt="Aerial view of industrial site and terrils">
+              <div class="pad">
+                <div class="meta">Aerial photograph, 1958</div>
+                <h4>Industrial site and surrounding terrils</h4>
+                <p class="caption">A broader aerial view connecting sidings, buildings, and the terrils.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="image (33).png" alt="Coal transport with wagons">
+              <div class="pad">
+                <div class="meta">Industrial process</div>
+                <h4>Coal transport and loading</h4>
+                <p class="caption">Wagons and heavy machinery show the movement of coal and waste.</p>
+              </div>
+            </article>
+
+            <article class="item wide">
+              <img src="miners dailiy photos.png" alt="Collage of miners and terrils">
+              <div class="pad">
+                <div class="meta">Photographic archive</div>
+                <h4>Miners, terrils, and everyday life</h4>
+                <p class="caption">A collage of miners, smoking terrils, machinery, and neighbouring streets and buildings.</p>
+              </div>
+            </article>
+
+            <article class="item wide">
+              <img src="Screenshot 2026-03-21 235037.png" alt="Old postcard of terril and factory">
+              <div class="pad">
+                <div class="meta">Postcard</div>
+                <h4>Terril et Vieille Usine</h4>
+                <p class="caption">An older view of terrils and industrial buildings, emphasizing the site as a worked landscape.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="meta">Category E</div>
+          <h3>5. Afterlives and memory</h3>
+          <p>After closure, the terrils persist as altered landforms. Aerial views and plaques preserve traces of the former shafts and their relation to the landscape.</p>
+          <div class="archive">
+            <article class="item wide">
+              <img src="Ruitz_-_Terrils_n°_2_et_3,_6_de_Bruay_Est_et_Ouest_(24).JPG" alt="Terrils today">
+              <div class="pad">
+                <div class="meta">Present-day view</div>
+                <h4>Vegetated twin terrils</h4>
+                <p class="caption">The spoil heaps have been altered by vegetation and weathering.</p>
+              </div>
+            </article>
+
+            <article class="item wide">
+              <img src="image (40).png" alt="Aerial view of twin terrils">
+              <div class="pad">
+                <div class="meta">Aerial view</div>
+                <h4>Twin heaps from above</h4>
+                <p class="caption">The paired forms remain legible within the surrounding agricultural and road network.</p>
+              </div>
+            </article>
+
+            <article class="item">
+              <img src="fosse_6_de_bruay-IGNF_PVA_1-0__1958-07-21__CDUR004995_1958_DUR_499_0110-70.jpg" alt="Puits marker plaque">
+              <div class="pad">
+                <div class="meta">Field trace</div>
+                <h4>Puits 6 (1909–1982)</h4>
+                <p class="caption">A marker plaque preserves the memory of the shaft.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">4 / Video</div>
+          <h2>Moving image</h2>
+        </div>
+        <p class="lede">
+          A video can extend the archive by showing movement through the site, shifting viewpoints,
+          or the temporality of the landscape beyond the still images collected above.
+        </p>
+      </div>
+
+      <div class="video-box">
+        <div class="video-panel">
+          <video controls>
+            <source src="Video Project.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="pad">
+            <div class="meta">Video file</div>
+            <h3 style="font-family:var(--serif); margin:.15rem 0 .55rem">Terril de Jumeaux — video</h3>
+            <p class="caption">
+              Uploaded video included as part of the project archive.
+            </p>
+          </div>
+        </div>
+
+        <div class="caption-card">
+          <div class="pad">
+            <div class="meta">Interpretation</div>
+            <h3 style="font-family:var(--serif); margin:.15rem 0 .55rem">Why include video?</h3>
+            <p>
+              A video introduces duration and movement, allowing the terrils to be experienced not only as
+              static forms but as a landscape traversed, observed, and remembered. It can show the approach
+              to the slopes, contemporary vegetation, the scale of the heaps, and the ways the site continues
+              to function as an environmental and memorial space.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="proposal">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">5 / Revised proposal</div>
+          <h2>Project proposal</h2>
+        </div>
+        <p class="lede">
+          A section is reserved here so that the revised proposal can be displayed with the site. Since the
+          actual proposal file or text was not attached in this conversation, a placeholder is shown for now.
+        </p>
+      </div>
+
+      
+      <div class="proposal-box">
+        <div class="caption-card">
+          <div class="pad">
+            <div class="meta">Proposal section</div>
+            <h3 style="font-family:var(--serif); margin:.15rem 0 .55rem">Transition as Condition: Preserving a Landscape of Disappearance</h3>
+            <p class="caption" style="margin-bottom:1rem">
+              HIS 4530 Final Project Abstract<br>
+              Roa Kim
+            </p>
+            <div style="display:grid; gap:1rem">
+              <p>
+                This project investigates Terril des Jumeaux in the Nord-Pas-de-Calais Mining Basin in northern France as a landscape defined by continuous transformation. The terrils were formed through the accumulation of mining waste during the nineteenth and twentieth centuries, creating artificial landforms that reshaped what had previously been agricultural terrain. After the closure of the mines, most industrial infrastructure disappeared, leaving the terrils as some of the most visible remnants of the mining landscape. Today the basin is recognized as a UNESCO World Heritage site, yet the terrils themselves continue to erode, shift, and gradually change form.
+              </p>
+              <p>
+                The research begins with a question: if the identity of a place lies in transformation and gradual disappearance, what does it mean to preserve it? Conventional preservation practices often stabilize objects and fix them within a specific moment in time. However, terrils do not possess a stable original form. They are artificial landscapes produced through accumulation and ongoing environmental processes. Their gradual erosion challenges preservation frameworks that prioritize permanence and fixed material conditions. Rather than asking how to stabilize the terril, the project asks whether preservation might instead reveal the processes of change that define the landscape.
+              </p>
+              <p>
+                To investigate this condition of transition, the project combines historical and spatial analysis of the site. Archival maps, aerial imagery, and historical documents will reconstruct the transformation of the landscape from agricultural land to industrial terrain and eventually to heritage site. Topographic and GIS analysis will trace the changing morphology of the terrils, examining how their form evolves over time through erosion and environmental processes.
+              </p>
+              <p>
+                The visual component proposes an architectural device that makes this temporal transformation visible. A roof structure follows the present contour of the terril and records its current height as a reference line. As the mound gradually erodes, the distance between the ground and the roof increases, revealing the passage of time through the changing spatial relationship between landscape and structure.
+              </p>
+              <p>
+                Rather than preserving a fixed form, the project frames preservation as the ability to perceive transformation. In this sense, the terril is not treated as a static artifact but as a landscape whose meaning lies in its ongoing transition.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="method">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">6 / Method</div>
+          <h2>How the site works as a final project</h2>
+        </div>
+        <p class="lede">
+          The project combines temporal sequencing, archival classification, and visual comparison to investigate
+          how Terril de Jumeaux moved from extraction to heritage landscape.
+        </p>
+      </div>
+
+      <div class="grid cards-3">
+        <article class="panel">
+          <div class="pad">
+            <div class="meta">Archive</div>
+            <h3>Collect</h3>
+            <p class="caption">
+              Gather technical diagrams, postcards, photographs of the mine and workers, aerial views,
+              plaques, and contemporary images of the twin heaps.
+            </p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="pad">
+            <div class="meta">Method</div>
+            <h3>Compare</h3>
+            <p class="caption">
+              Organize the material into phases and categories so that “formation,” “industrial life,”
+              and “afterlife” become legible. The Then / Now slider clarifies transformation over time.
+            </p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="pad">
+            <div class="meta">Argument</div>
+            <h3>Interpret</h3>
+            <p class="caption">
+              Use the archive to ask what remains visible after industrial disappearance, and how a place
+              defined by transformation rather than permanence might still be preserved or remembered.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      Prototype made with HTML, CSS, and JavaScript. Files are all local, so you can open
+      <code class="tag">index.html</code> directly in a browser.
+    </footer>
+  </main>
+
+  <script>
+    const items = document.querySelectorAll('.timeline-item');
+    const phases = document.querySelectorAll('.phase');
+
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        items.forEach(i => i.classList.remove('active'));
+        phases.forEach(p => p.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById(item.dataset.target).classList.add('active');
+      });
+    });
+
+    const slider = document.getElementById('slider');
+    const overlay = document.getElementById('afterLayer');
+    const divider = document.getElementById('divider');
+    const handle = document.getElementById('handle');
+
+    function updateCompare(value){
+      overlay.style.width = value + '%';
+      divider.style.left = value + '%';
+      handle.style.left = value + '%';
+    }
+
+    slider.addEventListener('input', e => updateCompare(e.target.value));
+    updateCompare(slider.value);
+  </script>
+</body>
+</html>
